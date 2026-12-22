@@ -1,0 +1,114 @@
+services:
+  # 1. El Servicio de Base de Datos
+  mongodb:
+    image: mongo:7.0.4
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=root
+      - MONGO_INITDB_ROOT_PASSWORD=password
+    volumes:
+      - mongo_data:/data/db  # <--- ¡Aquí salvamos los datos
+
+  inventory-db:
+    image: mysql:8
+    container_name: inventory-db
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: inventory-db
+    volumes:
+      - inventory_data:/var/lib/mysql  # Volumen para persistencia de datos
+
+  order-db:
+    image: postgres:16-alpine
+    container_name: order-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: order-db
+    volumes:
+      - order_data:/var/lib/postgresql/data  # Volumen para persistencia de datos
+
+  minio:
+    image: quay.io/minio/minio
+    container_name: minio
+    ports:
+      - "9005:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+
+  # 2. Keycloak Service
+  keycloak-db:
+    image: postgres:16-alpine
+    container_name: keycloak-db
+    ports:
+      - "5433:5432"
+    environment:
+      POSTGRES_USER: keycloak #igual
+      POSTGRES_PASSWORD: password #igual
+      POSTGRES_DB: keycloak
+    volumes:
+      - keycloak_data:/var/lib/postgresql/data
+
+
+  # 2. Keycloak Service
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.1
+    container_name: keycloak
+    command: start-dev # Modo desarrollo (sin HTTPS obligatorio)
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak #igual
+      KC_DB_PASSWORD: password #igual
+      # Credenciales del Super Admin
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8080:8080"
+    depends_on:
+      - keycloak-db
+
+  #
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"   # Puerto para comunicacin entre microservicios
+      - "15672:15672" # Puerto para la consola de gestion web
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq # <--- La persistencia
+
+volumes:
+  mongo_data:             # Declaramos el volumen persistente
+  inventory_data:         # Volumen para persistencia de datos MySQL
+  order_data:             # Volumen para persistencia de datos Postgres
+  minio_data:             # Volumen para persistencia de datos MinIO
+  keycloak_data:          # Volumen para persistencia de datos Keycloak
+  rabbitmq_data:          # Volumen para persistencia de datos RabbitMQ
+
+#  # 2. Nuestra Aplicación (Product Service)
+#  product-service:
+#    build: .              # Usa el Dockerfile de la carpeta actual
+#    container_name: product-service
+#    ports:
+#      - "8081:8081"
+#    environment:
+#      # Sobrescribimos la config de Spring para usar Docker
+#      # Fíjate: usamos 'mongodb' en lugar de 'localhost'
+#      - SPRING_DATA_MONGODB_URI=mongodb://root:password@mongodb:27017/product-db?authSource=admin
+#    depends_on:
+#      - mongodb           # Espera a que la BD arranque primero

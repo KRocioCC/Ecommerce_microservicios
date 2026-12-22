@@ -1,0 +1,27 @@
+[submodule "order-service"]
+	path = order-service
+	url = https://github.com/KRocioCC/order-service.git
+[submodule "inventory-service"]
+	path = inventory-service
+	url = https://github.com/KRocioCC/inventory-service.git
+[submodule "api-gateway"]
+	path = api-gateway
+	url = https://github.com/KRocioCC/Gateway-Ecommerce.git
+[submodule "config-data"]
+	path = config-data
+	url = https://github.com/KRocioCC/microservices-config-data.git
+[submodule "config-server"]
+	path = config-server
+	url = https://github.com/KRocioCC/microservices-config-server.git
+[submodule "discovery-server"]
+	path = discovery-server
+	url = https://github.com/KRocioCC/Discovery-server.git
+[submodule "imagen-service"]
+	path = imagen-service
+	url = https://github.com/KRocioCC/imagen-service.git
+[submodule "notification-service"]
+	path = notification-service
+	url = https://github.com/KRocioCC/notification-service.git
+[submodule "product-service"]
+	path = product-service
+	url = https://github.com/KRocioCC/product-service.git
